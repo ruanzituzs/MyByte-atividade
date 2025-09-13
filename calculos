@@ -1,0 +1,161 @@
+
+import { useState } from "react";
+
+
+
+// Juros Simples
+function calcularJurosSimples(C, i, t) {
+  const J = C * i * t; // J = C × i × t
+  const M = C + J;     // M = C + J
+  return { J, M };
+}
+
+// Juros Compostos
+function calcularJurosCompostos(C, i, t) {
+  const M = C * Math.pow(1 + i, t); // M = C × (1+i)^t
+  const J = M - C;                  // J = M - C
+  return { J, M };
+}
+
+// Valor Presente / Futuro
+function calcularValorPresenteOuFuturo(tipo, valor, i, t) {
+  if (tipo === "VP") {
+    const VF = valor * Math.pow(1 + i, t); // VF = VP × (1+i)^t
+    return { VP: valor, VF };
+  } else {
+    const VP = valor / Math.pow(1 + i, t); // VP = VF / (1+i)^t
+    return { VP, VF: valor };
+  }
+}
+
+
+export default function App() {
+  const [capital, setCapital] = useState(0);
+  const [taxa, setTaxa] = useState(0);
+  const [tempo, setTempo] = useState(0);
+
+  const [resultado, setResultado] = useState(null);
+  const [tipoCalculo, setTipoCalculo] = useState("simples");
+  const [tipoVFouVP, setTipoVFouVP] = useState("VP"); // Usar para o calculo presente futuro
+
+  const handleCalcular = () => {
+    const iDecimal = taxa / 100; // Transforma porcenteagem em decimal
+    let res;
+
+    switch (tipoCalculo) {
+      case "simples":
+        res = calcularJurosSimples(Number(capital), iDecimal, Number(tempo));
+        break;
+      case "compostos":
+        res = calcularJurosCompostos(Number(capital), iDecimal, Number(tempo));
+        break;
+      case "vpvf":
+        res = calcularValorPresenteOuFuturo(
+          tipoVFouVP,
+          Number(capital),
+          iDecimal,
+          Number(tempo)
+        );
+        break;
+      default:
+        res = null;
+    }
+
+    setResultado(res);
+  };
+
+  return (
+    <div className="p-6 font-sans">
+      <h1 className="text-xl font-bold mb-4">Calculadora Financeira</h1>
+
+      <div className="mb-3">
+        <label className="mr-2">Tipo de cálculo:</label>
+        <select
+          value={tipoCalculo}
+          onChange={(e) => setTipoCalculo(e.target.value)}
+          className="border px-2"
+        >
+          <option value="simples">Juros Simples</option>
+          <option value="compostos">Juros Compostos</option>
+          <option value="vpvf">Valor Presente / Futuro</option>
+        </select>
+      </div>
+
+      {tipoCalculo === "vpvf" && (
+        <div className="mb-3">
+          <label className="mr-2">Você está informando:</label>
+          <select
+            value={tipoVFouVP}
+            onChange={(e) => setTipoVFouVP(e.target.value)}
+            className="border px-2"
+          >
+            <option value="VP">Valor Presente</option>
+            <option value="VF">Valor Futuro</option>
+          </select>
+        </div>
+      )}
+
+      <div className="mb-2">
+        <label>Valor (C, VP ou VF): </label>
+        <input
+          type="number"
+          value={capital}
+          onChange={(e) => setCapital(e.target.value)}
+          className="border px-2"
+        />
+      </div>
+
+      <div className="mb-2">
+        <label>Taxa de Juros (% ao mês): </label>
+        <input
+          type="number"
+          value={taxa}
+          onChange={(e) => setTaxa(e.target.value)}
+          className="border px-2"
+        />
+      </div>
+
+      <div className="mb-2">
+        <label>Tempo (meses): </label>
+        <input
+          type="number"
+          value={tempo}
+          onChange={(e) => setTempo(e.target.value)}
+          className="border px-2"
+        />
+      </div>
+
+      <button
+        onClick={handleCalcular}
+        className="bg-blue-500 text-white px-4 py-1 mt-2 rounded"
+      >
+        Calcular
+      </button>
+
+      {resultado && (
+        <div className="mt-4">
+          {tipoCalculo === "simples" && (
+            <>
+              <p>Juros (J): R$ {resultado.J.toFixed(2)}</p>
+              <p>Montante (M): R$ {resultado.M.toFixed(2)}</p>
+            </>
+          )}
+
+          {tipoCalculo === "compostos" && (
+            <>
+              <p>Juros (J): R$ {resultado.J.toFixed(2)}</p>
+              <p>Montante (M): R$ {resultado.M.toFixed(2)}</p>
+            </>
+          )}
+
+          {tipoCalculo === "vpvf" && (
+            <>
+              <p>Valor Presente (VP): R$ {resultado.VP.toFixed(2)}</p>
+              <p>Valor Futuro (VF): R$ {resultado.VF.toFixed(2)}</p>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
